@@ -1,6 +1,10 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/) · versions : [SemVer](https://semver.org/).
 
+## [0.2.1] - 2026-11-26
+### Fixed
+- Zero-friction first launch: running `jobdeck serve` on a fresh machine auto-creates a starter profile (manual mode) instead of crashing.
+
 ## [0.2.0]
 ### Added
 - `jobdeck init` : assistant en 4 questions (FR/EN), mode non interactif (`--yes`) pour Docker et CI.

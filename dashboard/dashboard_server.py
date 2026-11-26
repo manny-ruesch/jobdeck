@@ -47,7 +47,10 @@ from rjh.discovery import (
 
 ACTIVE_HOME = Path((os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME"))).expanduser() if (os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME")) else HUNTER_DIR
 PROFILE_PATH = ACTIVE_HOME / "profile.yaml" if (ACTIVE_HOME / "profile.yaml").exists() else HUNTER_DIR / "profile.yaml"
-current_rjh_profile = load_profile(PROFILE_PATH if PROFILE_PATH.exists() else HUNTER_DIR / "profile.example.yaml")
+if not PROFILE_PATH.exists():
+    from rjh.profile import write_starter_profile
+    write_starter_profile(PROFILE_PATH)
+current_rjh_profile = load_profile(PROFILE_PATH)
 ACTIVE_DB = (os.environ.get("JOBDECK_DB") or os.environ.get("RJH_DB")) or str((ACTIVE_HOME if (ACTIVE_HOME / "jobs.db").exists() else HUNTER_DIR) / "jobs.db")
 manual_store = SqliteTicketStore(ACTIVE_DB)
 manual_service = ManualService(manual_store, current_rjh_profile)

@@ -296,3 +296,32 @@ def load_profile(source: "str | Path | dict") -> Profile:
     profile = _build(Profile, data, "")
     validate_profile(profile)
     return profile
+
+def write_starter_profile(path: "str | Path") -> None:
+    """Génère un profil par défaut (zero-API-key, mode manuel) sur le chemin donné."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    starter_yaml = """version: 1
+identity:
+  name: "Jane Doe"
+  email: ""
+  city: ""
+candidate:
+  summary: "A Software Engineer."
+  facts: []
+llm:
+  provider: "manual"
+scoring:
+  hot_threshold: 7.5
+  heuristic_min: 15.0
+search:
+  titles:
+    primary: ["Developer"]
+  keywords:
+    must_any: []
+    boost: {}
+sources:
+  enabled: ["remotive", "hacker_news", "we_work_remotely"]
+  boards: {}
+"""
+    path.write_text(starter_yaml, encoding="utf-8")

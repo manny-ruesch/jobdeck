@@ -358,9 +358,12 @@ class Serve(unittest.TestCase):
         self.assertEqual(self.calls[-1][1], {"host": "127.0.0.1", "port": 5070})
 
     def test_requires_a_profile_and_an_importable_app(self):
-        code, out = self.serve([], home=tmp_home())
-        self.assertEqual(code, 2)
+        th = tmp_home()
+        code, out = self.serve([], home=th)
+        self.assertEqual(code, 0) # Serve shouldn't fail if no profile, it should auto-create
         self.assertIn("jobdeck init", out)
+        self.assertTrue((th / "profile.yaml").exists())
+        
         code, out = run_cli(["--home", str(home_with()), "--lang", "en", "serve", "--app", "nope.nothing:app"], runner=self.runner)
         self.assertEqual(code, 2)
         self.assertIn("nope.nothing:app", out)

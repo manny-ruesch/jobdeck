@@ -127,8 +127,9 @@ def cmd_serve(args, out: Callable[[str], None], lang: str, home: Path, env: Muta
         out(t(lang, "s_noauth", host=args.host))              # le dashboard ne doit jamais s'ouvrir au réseau sans jeton
         return 2
     if not profile_path(home).exists():
-        out(t(lang, "s_noprofile", path=profile_path(home)))
-        return 2
+        from rjh.profile import write_starter_profile
+        write_starter_profile(profile_path(home))
+        out(t(lang, "s_noprofile", path=profile_path(home)) + " (Un profil de démarrage manuel a été auto-généré. Vous pourrez le personnaliser via 'jobdeck init'.)")
     app = args.app or env.get("JOBDECK_APP") or env.get("RJH_APP") or DEFAULT_APP
     module, _, attr = app.partition(":")
     if not _importable(module):
