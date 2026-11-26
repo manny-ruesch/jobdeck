@@ -24,12 +24,12 @@
 
 **Option A (Temporary / Try it out):**
 ```bash
-uvx --from git+https://github.com/manny-ruesch/jobdeck jobdeck serve
+uvx jobdeck serve
 ```
 
 **Option B (Install & Configure):**
 ```bash
-pipx install git+https://github.com/manny-ruesch/jobdeck
+pipx install jobdeck
 jobdeck init
 jobdeck doctor
 jobdeck serve
