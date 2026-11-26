@@ -1,4 +1,4 @@
-"""Messages FR / EN. Langue : --lang, sinon $RJH_LANG, sinon la locale du système."""
+"""Messages FR / EN. Langue : --lang, sinon $JOBDECK_LANG, sinon la locale du système."""
 from __future__ import annotations
 
 import locale
@@ -7,7 +7,7 @@ import os
 
 def detect_lang(environ=None) -> str:
     env = os.environ if environ is None else environ
-    forced = (env.get("RJH_LANG") or "").lower()[:2]
+    forced = (env.get("JOBDECK_LANG") or env.get("RJH_LANG") or "").lower()[:2]
     if forced in ("fr", "en"):
         return forced
     try:

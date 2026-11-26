@@ -1,9 +1,9 @@
 """Où vivent les fichiers de l'utilisateur, et un chargeur de .env sans dépendance.
 
-    $RJH_HOME  (sinon un dossier par défaut propre à l'OS) contient :
+    $JOBDECK_HOME  (sinon $RJH_HOME, sinon un dossier par défaut propre à l'OS) contient :
         profile.yaml   le profil de recherche
         .env           les clés d'API (lisible par vous seul : chmod 600)
-        jobs.db        la base SQLite (surchargeable avec $RJH_DB)
+        jobs.db        la base SQLite (surchargeable avec $JOBDECK_DB ou $RJH_DB)
 """
 from __future__ import annotations
 

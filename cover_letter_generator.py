@@ -47,9 +47,9 @@ DEFAULT_APPLICANT: dict[str, Any] = {
 
 
 def _resolve_default_profile_path() -> Path:
-    rjh_home = os.environ.get("RJH_HOME")
-    if rjh_home:
-        candidate = Path(rjh_home).expanduser() / "profile.yaml"
+    home_val = os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME")
+    if home_val:
+        candidate = Path(home_val).expanduser() / "profile.yaml"
         if candidate.exists():
             return candidate
     return BASE_DIR / "profile.yaml"
