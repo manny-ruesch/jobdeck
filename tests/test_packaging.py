@@ -23,9 +23,9 @@ class Pyproject(unittest.TestCase):
         self.proj = self.p["project"]
 
     def test_identity_and_entry_points(self):
-        self.assertEqual(self.proj["name"], "remote-job-hunter")
+        self.assertEqual(self.proj["name"], "jobdeck")
         self.assertEqual(self.proj["scripts"]["rjh"], "rjh.cli:main")
-        self.assertEqual(self.proj["scripts"]["remote-job-hunter"], "rjh.cli:main")         # pipx run remote-job-hunter
+        self.assertEqual(self.proj["scripts"]["jobdeck"], "rjh.cli:main")         # pipx run jobdeck
         self.assertEqual(self.proj["requires-python"], ">=3.11")
         self.assertIn("version", self.proj["dynamic"])
         self.assertEqual(self.p["tool"]["setuptools"]["dynamic"]["version"], {"attr": "rjh.__version__"})

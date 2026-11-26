@@ -3,14 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "remote-job-hunter"
+name = "jobdeck"
 dynamic = ["version"]
 description = "A private, local command center for ANY job search: ranks offers against your profile, with any LLM (API key, local model, or copy-paste with your ChatGPT/Claude/Gemini subscription)."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Alex Martin & Contributors" }]
-keywords = ["job-search", "jobs", "llm", "automation", "self-hosted", "privacy", "remote-work"]
+authors = [{ name = "Manny Ruesch" }]
+keywords = ["job-search", "jobs", "ats", "resume", "llm", "self-hosted", "privacy", "cli"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
@@ -38,16 +38,16 @@ dependencies = [
 # Fonctions optionnelles et lourdes : jamais installées par défaut.
 autofill = ["playwright>=1.40"]          # pré-remplissage de formulaires (vous validez toujours l'envoi)
 stealth = ["scrapling>=0.4.15"]          # scrapers furtifs (LinkedIn…) : désactivés par défaut, voir les CGU des sites
-dev = ["build", "twine", "ruff", "httpx>=0.27"]
+dev = ["build", "twine", "ruff", "httpx>=0.27", "pytest>=8.0"]
 
 [project.scripts]
+jobdeck = "rjh.cli:main"
 rjh = "rjh.cli:main"
-remote-job-hunter = "rjh.cli:main"       # permet aussi : pipx run remote-job-hunter init
 
 [project.urls]
-Homepage = "https://github.com/manny-ruesch/remote-job-hunter"
-Issues = "https://github.com/manny-ruesch/remote-job-hunter/issues"
-Changelog = "https://github.com/manny-ruesch/remote-job-hunter/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/manny-ruesch/jobdeck"
+Issues = "https://github.com/manny-ruesch/jobdeck/issues"
+Changelog = "https://github.com/manny-ruesch/jobdeck/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 include-package-data = true
