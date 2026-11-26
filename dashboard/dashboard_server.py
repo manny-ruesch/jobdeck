@@ -1,3 +1,4 @@
+from fastapi import Depends
 import os
 import sys
 import json
@@ -21,6 +22,7 @@ HUNTER_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(HUNTER_DIR))
 
 import cv_profiler
+from rjh.paths import home
 
 import db
 import config
@@ -228,7 +230,7 @@ def get_latest_log_lines(n: int = 50) -> list[str]:
     except Exception:
         return []
 
-@app.get("/api/stats")
+@app.get("/api/stats", dependencies=[Depends(check_rjh_token)])
 async def get_stats():
     stats = db.get_pipeline_stats()
     is_running, pid = is_hunter_running()
@@ -691,7 +693,7 @@ async def upload_cv(file: UploadFile = File(...)):
     if not fname.lower().endswith(".pdf"):
         raise HTTPException(400, "Seuls les fichiers PDF sont acceptés.")
         
-    cv_dest = HUNTER_DIR / "uploaded_cv.pdf"
+    cv_dest = home() / "uploaded_cv.pdf"
     with open(cv_dest, "wb") as f:
         content = await file.read()
         f.write(content)

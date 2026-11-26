@@ -175,7 +175,7 @@ class Profile:
             "candidate": dataclasses.asdict(self.candidate),
         }
         raw = json.dumps(payload, sort_keys=True, ensure_ascii=False)
-        return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+        return hashlib.sha1(raw.encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
 
 
 # ---------------------------------------------------------------- chargeur ---------------

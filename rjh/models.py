@@ -39,11 +39,11 @@ class Job:
         """Identifiant stable PAR SOURCE."""
         if "db_id" in self.extra:
             return str(self.extra["db_id"])
-        return hashlib.sha1(f"{self.source}|{self.source_id or self.url}".encode()).hexdigest()[:16]
+        return hashlib.sha1(f"{self.source}|{self.source_id or self.url}".encode(), usedforsecurity=False).hexdigest()[:16]
 
     @property
     def dedupe_key(self) -> str:
         """Identique pour la MÊME offre vue sur deux sources (LinkedIn + Ashby…) :
         société + titre sans marqueurs de genre + première partie du lieu."""
         city = _slug(self.location.split(",")[0].replace("remote", ""))
-        return hashlib.sha1(f"{_slug(self.company)}|{_slug(self.title)}|{city}".encode()).hexdigest()[:16]
+        return hashlib.sha1(f"{_slug(self.company)}|{_slug(self.title)}|{city}".encode(), usedforsecurity=False).hexdigest()[:16]

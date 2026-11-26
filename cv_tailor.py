@@ -37,6 +37,7 @@ DESKTOP_DIR = Path.home() / "Desktop"
 TAILORED_DIR = BASE_DIR / "tailored_cvs"
 
 from rjh.profile import Profile, load_profile
+from rjh.paths import home
 
 # Generic fallback baseline when profile.yaml is missing or incomplete
 BASELINE_CV: dict[str, Any] = {
@@ -1099,7 +1100,7 @@ def create_tailored_cv_pdf(
 
     if sync_active_cv:
         try:
-            active_cv_dest = BASE_DIR / "uploaded_cv.pdf"
+            active_cv_dest = home() / "uploaded_cv.pdf"
             shutil.copy2(pdf_path, active_cv_dest)
         except Exception:
             pass

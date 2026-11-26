@@ -42,13 +42,13 @@ For **Docker** users, check the [Self-host on a NAS or VPS](#self-host-on-a-nas-
 
 - **Zero-API-Key Mode:** Use your existing ChatGPT, Claude, or Gemini subscription. Just copy and paste. If an LLM response gets cut off mid-way, JobDeck automatically recovers the missing offers on the next prompt.
 - **Built-in Sources**: **11 source engines (Ashby, Greenhouse, Lever, SmartRecruiters, Workable, WTTJ, Remotive, WWR, Jobicy, HN, Adzuna) + 50+ configured target company boards**. Additionally, auto-discovers direct company ATS boards with `jobdeck discover`. Identifies ghost/reposted jobs and highlights skill gaps with `jobdeck radar`, and matches connections with `jobdeck referrals`.
-- **Standalone Local Web UI (`:5070`) + Native A4 ATS PDF Engine:** A full 4-column Kanban and sortable table entirely powered by a local SQLite database. Generates 100/100 ATS-compatible PDFs natively in Python—no LaTeX or Node dependencies required.
+- **Standalone Local Web UI (`:5070`) + Native A4 ATS PDF Engine:** A full 4-column Kanban and sortable table entirely powered by a local SQLite database. Generates 100/100 ATS-compatible PDFs locally—no LaTeX or Node dependencies required (uses local headless Edge/Chrome).
 
 | SaaS Trackers ($29–$49/mo) | Agentic CLI Suites (e.g. career-ops) | **JobDeck (MIT, Local)** |
 |:---|:---|:---|
 | Locked into a subscription | Paid coding CLI subscription or API key | **$0 extra — existing ChatGPT/Claude/Gemini chat, free API, or local Ollama** |
 | SaaS UI, zero local ownership | CLI / Markdown wrappers | **Real Local Web UI (Kanban/Table, SQLite)** |
-| Weak AI formatting / Docx | LaTeX / Node / Pandoc dependencies | **Zero-LaTeX native A4 ATS PDF Engine** |
+| Weak AI formatting / Docx | LaTeX / Node / Pandoc dependencies | **Zero-LaTeX headless A4 ATS PDF Engine** |
 | General tech jobs only | Tech-focused | **Universal (Tech, Nurse, Finance, Legal, etc.)** |
 | Black-box job freshness | Token-heavy prompt checks | **Tokenless ATS Anti-Ghost Detection** |
 

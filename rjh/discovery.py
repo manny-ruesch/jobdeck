@@ -792,7 +792,7 @@ def import_linkedin_connections_csv(
             connected_on = str(row.get(col_map.get("connected_on", "")) or "").strip()
 
             key_seed = linkedin_url.lower().rstrip("/") if linkedin_url else f"{norm(full_name)}|{co_norm}|{norm(position)}"
-            contact_key = hashlib.sha1(key_seed.encode("utf-8")).hexdigest()[:20]
+            contact_key = hashlib.sha1(key_seed.encode("utf-8"), usedforsecurity=False).hexdigest()[:20]
 
             con.execute(
                 """

@@ -42,13 +42,13 @@ Pour les utilisateurs **Docker**, consultez la section [Auto-hébergement sur un
 
 - **Mode Zéro Clé d'API :** Utilisez votre abonnement existant ChatGPT, Claude ou Gemini. De simples copier-coller suffisent. Si une réponse du LLM est coupée, JobDeck récupère automatiquement les offres manquantes au prompt suivant.
 - **Sources Intégrées** : **11 moteurs natifs (Ashby, Greenhouse, Lever, SmartRecruiters, Workable, WTTJ, Remotive, WWR, Jobicy, HN, Adzuna) + plus de 50 portails d'entreprises configurés**. Découvre automatiquement les portails ATS directs des entreprises avec `jobdeck discover`. Identifie les emplois fantômes/republiés, met en évidence vos lacunes de compétences avec `jobdeck radar`, et cible vos relations avec `jobdeck referrals`.
-- **Interface Web Locale Autonome (`:5070`) + Moteur PDF ATS Natif :** Un Kanban complet à 4 colonnes et un tableau triable, entièrement propulsés par une base de données SQLite locale. Génère des PDF 100/100 compatibles ATS nativement en Python—sans aucune dépendance LaTeX ou Node.
+- **Interface Web Locale Autonome (`:5070`) + Moteur PDF ATS Natif :** Un Kanban complet à 4 colonnes et un tableau triable, entièrement propulsés par une base de données SQLite locale. Génère des PDF 100/100 compatibles ATS localement—sans aucune dépendance LaTeX ou Node (utilise Edge/Chrome headless).
 
 | Trackers SaaS (29$–49$/mois) | Suites CLI Orientées Agents | **JobDeck (MIT, Local)** |
 |:---|:---|:---|
 | Enfermement dans un abonnement | Nécessite une clé d'API développeur payante | **Aucun abonnement, utilisez l'interface que vous payez déjà** |
 | UI SaaS, aucune possession locale | Wrappers CLI / Markdown | **Vraie Interface Web Locale (Kanban/Tableau, SQLite)** |
-| Formatage IA basique / Docx | Dépendances LaTeX / Node / Pandoc | **Moteur PDF ATS natif A4, Zéro-LaTeX** |
+| Formatage IA basique / Docx | Dépendances LaTeX / Node / Pandoc | **Moteur PDF ATS headless A4, Zéro-LaTeX** |
 | Emplois technologiques génériques | Orienté métiers de la tech | **Universel (Tech, Infirmier, Finance, Légal, etc.)** |
 | Récence des offres opaque | Vérification coûteuse en tokens | **Détection ATS anti-offres fantômes sans tokens** |
 

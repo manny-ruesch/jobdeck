@@ -1,6 +1,13 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/) · versions : [SemVer](https://semver.org/).
 
+## [0.2.2]
+### Fixed
+- Security: Protect `/api/stats` with auth token.
+- Security: Harden XML sanitization to prevent XXE.
+- Security: Address Bandit high-severity findings (SHA1).
+- Fix: Store uploaded CVs correctly in JOBDECK_HOME.
+
 ## [0.2.1] - 2026-11-26
 ### Fixed
 - Zero-friction first launch: running `jobdeck serve` on a fresh machine auto-creates a starter profile (manual mode) instead of crashing.

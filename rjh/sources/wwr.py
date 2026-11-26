@@ -57,6 +57,12 @@ class WWRSource(BaseJobSource):
         raw = payload.encode("utf-8") if isinstance(payload, str) else bytes(payload or b"")
         if not raw.strip().startswith(b"<"):
             return []
+        
+        # Security hardening: reject streams containing DOCTYPE or ENTITY to prevent XXE
+        raw_upper = raw.upper()
+        if b"<!DOCTYPE" in raw_upper or b"<!ENTITY" in raw_upper:
+            return []
+            
         try:
             root = ET.fromstring(raw)
         except ET.ParseError:
