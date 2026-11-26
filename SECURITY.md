@@ -5,7 +5,7 @@ Utilisez **« Report a vulnerability »** (onglet Security du dépôt, signaleme
 Nous accusons réception sous 7 jours. <!-- TODO : adaptez le délai à ce que vous pouvez tenir -->
 
 ## Ce que le projet garantit (et sera corrigé s'il ne le fait pas)
-- `rjh serve` refuse d'écouter hors localhost sans `RJH_TOKEN`.
+- `jobdeck serve` refuse d'écouter hors localhost sans `JOBDECK_TOKEN`.
 - Les clés d'API ne sont jamais écrites dans `profile.yaml`, ni dans une URL, un log ou la sortie de `rjh doctor`.
 - Le `.env` est créé en droits 600.
 

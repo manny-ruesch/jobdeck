@@ -53,7 +53,7 @@ class Pyproject(unittest.TestCase):
 class Documentation(unittest.TestCase):
     def test_every_rjh_command_in_the_readme_exists(self):
         subcommands = set(next(a for a in cli.build_parser()._actions if a.dest == "cmd").choices)
-        used = set(re.findall(r"^\s*rjh (?:--\S+ \S+ )*([a-z]+)", README, re.M))
+        used = set(re.findall(r"^\s*jobdeck (?:--\S+ \S+ )*([a-z]+)", README, re.M))
         self.assertTrue({"init", "doctor", "serve"} <= used)
         self.assertLessEqual(used, subcommands, f"commande(s) inconnue(s) dans le README : {used - subcommands}")
 
