@@ -21,11 +21,11 @@ jobs:
       - name: Smoke test de la CLI installée (init -> doctor)
         shell: bash
         env:
-          RJH_HOME: ${{ runner.temp }}/rjh-home
+          JOBDECK_HOME: ${{ runner.temp }}/jobdeck-home
         run: |
-          rjh --version
-          rjh init --yes --title "accountant" --country FR --level mid
-          rjh doctor --offline
+          jobdeck --version
+          jobdeck init --yes --title "accountant" --country FR --level mid
+          jobdeck doctor --offline
 
   lint:
     runs-on: ubuntu-latest

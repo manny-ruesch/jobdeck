@@ -17,7 +17,6 @@ from rjh.liveness import (
     SSRFBlockedError,
     check_job_liveness,
     compute_followup_status,
-    detect_reposts_in_db,
     format_utc,
     parse_utc,
     run_liveness_batch,

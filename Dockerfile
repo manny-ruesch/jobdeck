@@ -5,7 +5,7 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    RJH_HOME=/data
+    JOBDECK_HOME=/data
 
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE MANIFEST.in *.py ./
@@ -23,5 +23,5 @@ EXPOSE 5070
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c "import socket; socket.create_connection(('127.0.0.1', 5070), 3).close()" || exit 1
 
-# Pas d'ENTRYPOINT : `docker compose run --rm command-center rjh init` remplace simplement la commande.
-CMD ["rjh", "serve", "--host", "0.0.0.0", "--port", "5070"]
+# Pas d'ENTRYPOINT : `docker compose run --rm command-center jobdeck init` remplace simplement la commande.
+CMD ["jobdeck", "serve", "--host", "0.0.0.0", "--port", "5070"]

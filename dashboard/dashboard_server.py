@@ -31,7 +31,6 @@ from rjh.models import Job
 from rjh.liveness import (
     check_job_liveness,
     compute_followup_status,
-    detect_reposts_in_db,
     format_utc,
     parse_utc,
     run_liveness_batch,
@@ -46,19 +45,19 @@ from rjh.discovery import (
     sync_discovered_boards_to_profile,
 )
 
-ACTIVE_HOME = Path(os.environ["RJH_HOME"]).expanduser() if os.environ.get("RJH_HOME") else HUNTER_DIR
+ACTIVE_HOME = Path((os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME"))).expanduser() if (os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME")) else HUNTER_DIR
 PROFILE_PATH = ACTIVE_HOME / "profile.yaml" if (ACTIVE_HOME / "profile.yaml").exists() else HUNTER_DIR / "profile.yaml"
 current_rjh_profile = load_profile(PROFILE_PATH if PROFILE_PATH.exists() else HUNTER_DIR / "profile.example.yaml")
-ACTIVE_DB = os.environ.get("RJH_DB") or str((ACTIVE_HOME if (ACTIVE_HOME / "jobs.db").exists() else HUNTER_DIR) / "jobs.db")
+ACTIVE_DB = (os.environ.get("JOBDECK_DB") or os.environ.get("RJH_DB")) or str((ACTIVE_HOME if (ACTIVE_HOME / "jobs.db").exists() else HUNTER_DIR) / "jobs.db")
 manual_store = SqliteTicketStore(ACTIVE_DB)
 manual_service = ManualService(manual_store, current_rjh_profile)
 
 
 def _active_db_path() -> str:
-    if os.environ.get("RJH_DB"):
-        return os.environ["RJH_DB"]
-    if os.environ.get("RJH_HOME"):
-        return str(Path(os.environ["RJH_HOME"]).expanduser() / "jobs.db")
+    if (os.environ.get("JOBDECK_DB") or os.environ.get("RJH_DB")):
+        return (os.environ.get("JOBDECK_DB") or os.environ.get("RJH_DB"))
+    if (os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME")):
+        return str(Path((os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME"))).expanduser() / "jobs.db")
     return ACTIVE_DB
 
 
@@ -71,14 +70,14 @@ def _count_configured_sources() -> int:
 
 
 def check_rjh_token(request: Request) -> None:
-    expected = os.environ.get("RJH_TOKEN", "").strip()
+    expected = os.environ.get("JOBDECK_TOKEN", "").strip()
     if not expected:
         return
     auth = request.headers.get("authorization", "")
     bearer = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
     candidate = bearer or request.headers.get("x-rjh-token", "") or request.query_params.get("token", "") or request.cookies.get("rjh_token", "")
     if not candidate or not hmac.compare_digest(candidate, expected):
-        raise HTTPException(status_code=401, detail="Accès refusé : jeton RJH_TOKEN requis.")
+        raise HTTPException(status_code=401, detail="Accès refusé : jeton JOBDECK_TOKEN requis.")
 
 def get_unscored_jobs(kind: str, limit: int) -> list[Job]:
     conn = db.get_conn()
@@ -159,12 +158,12 @@ def apply_manual_results(kind: str, results: dict[str, Any]):
     conn.commit()
     conn.close()
 
-app = FastAPI(title="Remote Job Hunter — Command Center")
+app = FastAPI(title="JobDeck — Command Center")
 
 
 @app.middleware("http")
 async def rjh_token_middleware(request: Request, call_next):
-    expected = os.environ.get("RJH_TOKEN", "").strip()
+    expected = os.environ.get("JOBDECK_TOKEN", "").strip()
     if expected and request.url.path.startswith("/api/") and request.url.path != "/api/health":
         auth = request.headers.get("authorization", "")
         bearer = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
@@ -175,7 +174,7 @@ async def rjh_token_middleware(request: Request, call_next):
             or request.cookies.get("rjh_token", "")
         )
         if not candidate or not hmac.compare_digest(candidate, expected):
-            return JSONResponse(status_code=401, content={"detail": "Accès refusé : jeton RJH_TOKEN requis."})
+            return JSONResponse(status_code=401, content={"detail": "Accès refusé : jeton JOBDECK_TOKEN requis."})
     return await call_next(request)
 
 
@@ -386,8 +385,8 @@ def check_batch_liveness(payload: Optional[dict[str, Any]] = None):
     limit = int(raw_limit) if raw_limit is not None else 15
     min_score = float(raw_min_score) if raw_min_score is not None else 7.0
     ttl_hours = int(raw_ttl) if raw_ttl is not None else 6
-    active_db = os.environ.get("RJH_DB") or (
-        os.path.join(os.environ["RJH_HOME"], "jobs.db") if os.environ.get("RJH_HOME") else config.DB_PATH
+    active_db = (os.environ.get("JOBDECK_DB") or os.environ.get("RJH_DB")) or (
+        os.path.join((os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME")), "jobs.db") if (os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME")) else config.DB_PATH
     )
     summary = run_liveness_batch(
         active_db,
@@ -717,7 +716,7 @@ async def trigger_run(background_tasks: BackgroundTasks):
         return {"success": False, "message": f"Hunter is already running (PID: {pid})"}
         
     background_tasks.add_task(_run_hunter_worker)
-    return {"success": True, "message": "Remote Job Hunter run triggered in background!"}
+    return {"success": True, "message": "JobDeck run triggered in background!"}
 
 @app.get("/api/logs")
 async def get_logs(lines: int = 80):
@@ -730,7 +729,7 @@ async def get_logs(lines: int = 80):
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_dashboard(request: Request):
-    expected = os.environ.get("RJH_TOKEN", "").strip()
+    expected = os.environ.get("JOBDECK_TOKEN", "").strip()
     candidate = (
         request.query_params.get("token", "")
         or request.cookies.get("rjh_token", "")
@@ -740,7 +739,7 @@ async def serve_dashboard(request: Request):
         if not candidate or not hmac.compare_digest(candidate, expected):
             return HTMLResponse(
                 content="""<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Remote Job Hunter — Authentification</title>
+<html lang="fr"><head><meta charset="utf-8"><title>JobDeck — Authentification</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
@@ -755,9 +754,9 @@ async def serve_dashboard(request: Request):
 <body>
 <div class="box">
   <h2>Command Center protégé</h2>
-  <p>Un jeton d'accès <code>RJH_TOKEN</code> est requis pour accéder à cette instance.</p>
+  <p>Un jeton d'accès <code>JOBDECK_TOKEN</code> est requis pour accéder à cette instance.</p>
   <form method="GET">
-    <input type="password" name="token" placeholder="Collez votre jeton RJH_TOKEN..." required autofocus />
+    <input type="password" name="token" placeholder="Collez votre jeton JOBDECK_TOKEN..." required autofocus />
     <button type="submit">Déverrouiller</button>
   </form>
 </div>
@@ -778,9 +777,9 @@ async def serve_dashboard(request: Request):
         if expected and candidate and hmac.compare_digest(candidate, expected):
             resp.set_cookie("rjh_token", candidate, httponly=True, samesite="strict")
         return resp
-    return "<h1>Remote Job Hunter Dashboard Loading...</h1>"
+    return "<h1>JobDeck Dashboard Loading...</h1>"
 
 if __name__ == "__main__":
     import uvicorn
-    print("🚀 Démarrage du Command Center Remote Job Hunter sur http://127.0.0.1:5070...")
+    print("🚀 Démarrage du Command Center JobDeck sur http://127.0.0.1:5070...")
     uvicorn.run("dashboard_server:app", host="127.0.0.1", port=5070, log_level="info")

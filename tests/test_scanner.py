@@ -284,13 +284,13 @@ class DashboardAuditTest(unittest.TestCase):
         from rjh.web.server import app
 
         client = TestClient(app)
-        # Without RJH_TOKEN set, local requests succeed
-        os.environ.pop("RJH_TOKEN", None)
+        # Without JOBDECK_TOKEN set, local requests succeed
+        os.environ.pop("JOBDECK_TOKEN", None)
         self.assertEqual(client.get("/api/health").status_code, 200)
         self.assertEqual(client.get("/api/stats").status_code, 200)
 
-        # With RJH_TOKEN set, /api/health stays open for Docker HEALTHCHECK, while /api/stats and /api/manual/tickets require token
-        os.environ["RJH_TOKEN"] = "super-secret-token"
+        # With JOBDECK_TOKEN set, /api/health stays open for Docker HEALTHCHECK, while /api/stats and /api/manual/tickets require token
+        os.environ["JOBDECK_TOKEN"] = "super-secret-token"
         try:
             self.assertEqual(client.get("/api/health").status_code, 200)
             self.assertEqual(client.get("/api/stats").status_code, 401)
@@ -304,7 +304,7 @@ class DashboardAuditTest(unittest.TestCase):
                 200,
             )
         finally:
-            os.environ.pop("RJH_TOKEN", None)
+            os.environ.pop("JOBDECK_TOKEN", None)
 
     def test_manual_triage_import_updates_status_and_tech_match(self):
         import os

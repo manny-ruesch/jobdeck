@@ -4,8 +4,10 @@ from config import DB_PATH
 from typing import Optional, Any
 
 def get_conn():
-    active_db = os.environ.get("RJH_DB") or (
-        os.path.join(os.environ["RJH_HOME"], "jobs.db") if os.environ.get("RJH_HOME") else DB_PATH
+    home_val = os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME")
+    db_val = os.environ.get("JOBDECK_DB") or os.environ.get("RJH_DB")
+    active_db = db_val or (
+        os.path.join(home_val, "jobs.db") if home_val else DB_PATH
     )
     conn = sqlite3.connect(active_db, timeout=10.0)
     conn.execute("PRAGMA journal_mode = WAL;")

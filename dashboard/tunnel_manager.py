@@ -16,7 +16,7 @@ LOG_FILE = BASE_DIR / "dashboard" / "tunnel.log"
 def notify_discord(tunnel_url: str):
     try:
         content = (
-            f"🎯 **Remote Job Hunter Command Center — Accès Mobile Actif**\n\n"
+            f"🎯 **JobDeck Command Center — Accès Mobile Actif**\n\n"
             f"Pilote tes candidatures, consulte les diagrammes Mermaid et copie tes pitchs depuis ton téléphone :\n"
             f"👉 <{tunnel_url}>\n\n"
             f"*(Lien temporaire chiffré via Cloudflare Tunnel)*"

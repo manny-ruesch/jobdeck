@@ -52,7 +52,6 @@ class TestSprint1OpsecAndTailoring(unittest.TestCase):
             source = fpath.read_text(encoding="utf-8")
 
             for match in email_re.finditer(source):
-                full_email = match.group(0)
                 domain = match.group(1).lower()
                 self.assertIn(
                     domain,

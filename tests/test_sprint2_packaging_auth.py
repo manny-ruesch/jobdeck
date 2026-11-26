@@ -34,15 +34,15 @@ class TestSprint2PackagingAndAuth(unittest.TestCase):
         self.assertIn("include *.py", manifest)
 
     def test_fastapi_rjh_token_authentication(self):
-        """dashboard_server doit exiger et valider RJH_TOKEN lorsqu'il est défini."""
+        """dashboard_server doit exiger et valider JOBDECK_TOKEN lorsqu'il est défini."""
         from dashboard.dashboard_server import app
 
         client = TestClient(app)
 
-        # 1. Sans RJH_TOKEN configuré -> accès libre
+        # 1. Sans JOBDECK_TOKEN configuré -> accès libre
         with mock.patch.dict("os.environ", {}, clear=False):
-            if "RJH_TOKEN" in os.environ:
-                del os.environ["RJH_TOKEN"]
+            if "JOBDECK_TOKEN" in os.environ:
+                del os.environ["JOBDECK_TOKEN"]
 
             resp = client.get("/api/health")
             self.assertEqual(resp.status_code, 200)
@@ -53,8 +53,8 @@ class TestSprint2PackagingAndAuth(unittest.TestCase):
             resp_home = client.get("/")
             self.assertEqual(resp_home.status_code, 200)
 
-        # 2. Avec RJH_TOKEN configuré
-        with mock.patch.dict("os.environ", {"RJH_TOKEN": "super_secret_token_123"}, clear=False):
+        # 2. Avec JOBDECK_TOKEN configuré
+        with mock.patch.dict("os.environ", {"JOBDECK_TOKEN": "super_secret_token_123"}, clear=False):
             # /api/health reste accessible sans token (healthcheck conteneur)
             resp_health = client.get("/api/health")
             self.assertEqual(resp_health.status_code, 200)
@@ -62,7 +62,7 @@ class TestSprint2PackagingAndAuth(unittest.TestCase):
             # /api/stats sans token -> 401
             resp_unauth = client.get("/api/stats")
             self.assertEqual(resp_unauth.status_code, 401)
-            self.assertIn("RJH_TOKEN", resp_unauth.json().get("detail", ""))
+            self.assertIn("JOBDECK_TOKEN", resp_unauth.json().get("detail", ""))
 
             # /api/stats avec mauvais token -> 401
             resp_bad = client.get("/api/stats", headers={"Authorization": "Bearer wrong_token"})

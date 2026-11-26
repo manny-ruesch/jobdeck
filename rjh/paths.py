@@ -17,26 +17,25 @@ from typing import Mapping, MutableMapping
 
 def home(environ: Mapping[str, str] | None = None) -> Path:
     env = os.environ if environ is None else environ
-    if env.get("RJH_HOME"):
-        return Path(env["RJH_HOME"]).expanduser()
+    home_val = env.get("JOBDECK_HOME") or env.get("RJH_HOME")
+    if home_val:
+        return Path(home_val).expanduser()
     if sys.platform.startswith("win"):
-        return Path(env.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "rjh"
+        return Path(env.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "jobdeck"
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "rjh"
-    return Path(env.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "rjh"
-
+        return Path.home() / "Library" / "Application Support" / "jobdeck"
+    return Path(env.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "jobdeck"
 
 def profile_path(h: Path | None = None) -> Path:
     return (h or home()) / "profile.yaml"
 
-
 def env_path(h: Path | None = None) -> Path:
     return (h or home()) / ".env"
 
-
 def db_path(h: Path | None = None, environ: Mapping[str, str] | None = None) -> Path:
     env = os.environ if environ is None else environ
-    return Path(env["RJH_DB"]).expanduser() if env.get("RJH_DB") else (h or home()) / "jobs.db"
+    db_val = env.get("JOBDECK_DB") or env.get("RJH_DB")
+    return Path(db_val).expanduser() if db_val else (h or home()) / "jobs.db"
 
 
 _KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")

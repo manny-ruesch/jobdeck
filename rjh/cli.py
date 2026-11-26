@@ -33,10 +33,10 @@ DEFAULT_APP = "rjh.web.server:app"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="rjh", description="Remote Job Hunter : n'importe quelle recherche d'emploi, n'importe quel LLM.")
-    p.add_argument("--version", action="version", version=f"rjh {__version__}")
+    p = argparse.ArgumentParser(prog="jobdeck", description="JobDeck : n'importe quelle recherche d'emploi, n'importe quel LLM.")
+    p.add_argument("--version", action="version", version=f"jobdeck {__version__}")
     p.add_argument("--lang", choices=("fr", "en"), help="langue des messages (sinon : celle du système)")
-    p.add_argument("--home", help="dossier des données (sinon : $RJH_HOME ou le dossier par défaut de votre système)")
+    p.add_argument("--home", help="dossier des données (sinon : $JOBDECK_HOME ou le dossier par défaut de votre système)")
     sub = p.add_subparsers(dest="cmd")
 
     i = sub.add_parser("init", help="crée votre profil en 4 questions")
@@ -56,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("serve", help="lance le Command Center")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=5070)
-    s.add_argument("--app", help=f"module:objet de l'application ASGI (défaut : $RJH_APP ou {DEFAULT_APP})")
+    s.add_argument("--app", help=f"module:objet de l'application ASGI (défaut : $JOBDECK_APP ou {DEFAULT_APP})")
 
     sc = sub.add_parser("scan", help="collecte, pré-trie et analyse les nouvelles offres")
     sc.add_argument("--max-jobs", type=int, help="nombre maximal d'offres à évaluer (défaut : llm.max_jobs_per_run)")
@@ -77,12 +77,12 @@ def build_parser() -> argparse.ArgumentParser:
     disc.add_argument("--probe", action="append", default=[], help="entreprise ou slug à sonder sur les 5 ATS publics (répétable)")
     disc.add_argument("--sync", action="store_true", help="ajoute automatiquement les nouveaux boards découverts dans profile.yaml")
     disc.add_argument("--json", action="store_true", help="sortie JSON")
-
+    
     ref = sub.add_parser("referrals", help="importe Connections.csv LinkedIn et détecte les cooptations (Warm Intros)")
     ref.add_argument("--import-csv", help="chemin vers votre fichier Connections.csv exporté de LinkedIn")
     ref.add_argument("--json", action="store_true", help="sortie JSON")
 
-    sub.add_parser("token", help="génère un jeton d'accès aléatoire pour RJH_TOKEN")
+    sub.add_parser("token", help="génère un jeton d'accès aléatoire pour JOBDECK_TOKEN")
     sub.add_parser("paths", help="affiche où sont rangés vos fichiers")
     return p
 
@@ -123,18 +123,18 @@ def cmd_doctor(args, out: Callable[[str], None], lang: str, home: Path, env: Mut
 
 def cmd_serve(args, out: Callable[[str], None], lang: str, home: Path, env: MutableMapping[str, str],
               runner: Callable[..., Any] | None = None) -> int:
-    if args.host not in LOOPBACK and not env.get("RJH_TOKEN"):
+    if args.host not in LOOPBACK and not (env.get("JOBDECK_TOKEN") or env.get("RJH_TOKEN")):
         out(t(lang, "s_noauth", host=args.host))              # le dashboard ne doit jamais s'ouvrir au réseau sans jeton
         return 2
     if not profile_path(home).exists():
         out(t(lang, "s_noprofile", path=profile_path(home)))
         return 2
-    app = args.app or env.get("RJH_APP") or DEFAULT_APP
+    app = args.app or env.get("JOBDECK_APP") or env.get("RJH_APP") or DEFAULT_APP
     module, _, attr = app.partition(":")
     if not _importable(module):
         out(t(lang, "s_noapp", app=app))
         return 2
-    env["RJH_HOME"] = str(home)                               # l'application lit ses fichiers au même endroit que la CLI
+    env["JOBDECK_HOME"] = str(home)                               # l'application lit ses fichiers au même endroit que la CLI
     if runner is None:
         try:
             import uvicorn

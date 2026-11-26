@@ -208,7 +208,7 @@ class Doctor(unittest.TestCase):
     def test_missing_profile_and_invalid_profile(self):
         c = run_doctor(tmp_home(), lang="fr", online=False, environ={})
         self.assertEqual(status(c, "profil")[0].status, "fail")
-        self.assertIn("rjh init", status(c, "profil")[0].hint)
+        self.assertIn("jobdeck init", status(c, "profil")[0].hint)
         c = run_doctor(home_with("search: {seniorty: {}}"), lang="fr", online=False, environ={})
         self.assertIn("seniority", status(c, "profil")[0].message)
 
@@ -289,9 +289,9 @@ class Doctor(unittest.TestCase):
 
     def test_database_problem_is_a_failure_with_a_hint(self):
         d = tmp_home()
-        c = status(run_doctor(home_with(), lang="fr", online=False, environ={"RJH_DB": str(d)}), "sqlite")[0]   # un DOSSIER à la place du fichier
+        c = status(run_doctor(home_with(), lang="fr", online=False, environ={"JOBDECK_DB": str(d)}), "sqlite")[0]   # un DOSSIER à la place du fichier
         self.assertEqual(c.status, "fail")
-        self.assertIn("RJH_DB", c.hint)
+        self.assertIn("JOBDECK_DB", c.hint)
 
     @unittest.skipUnless(os.name == "posix", "droits POSIX")
     def test_world_readable_env_file_is_a_warning(self):
@@ -349,18 +349,18 @@ class Serve(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
     def test_network_binding_with_a_token_and_loopback_without(self):
-        env = {"RJH_TOKEN": "t0ken"}
+        env = {"JOBDECK_TOKEN": "t0ken"}
         code, _ = self.serve(["--host", "0.0.0.0", "--port", "9000"], env=env)
         self.assertEqual(code, 0)
         self.assertEqual(self.calls[-1][1], {"host": "0.0.0.0", "port": 9000})
-        self.assertIn("RJH_HOME", env)                           # l'application retrouve ses fichiers
+        self.assertIn("JOBDECK_HOME", env)                           # l'application retrouve ses fichiers
         self.serve([])
         self.assertEqual(self.calls[-1][1], {"host": "127.0.0.1", "port": 5070})
 
     def test_requires_a_profile_and_an_importable_app(self):
         code, out = self.serve([], home=tmp_home())
         self.assertEqual(code, 2)
-        self.assertIn("rjh init", out)
+        self.assertIn("jobdeck init", out)
         code, out = run_cli(["--home", str(home_with()), "--lang", "en", "serve", "--app", "nope.nothing:app"], runner=self.runner)
         self.assertEqual(code, 2)
         self.assertIn("nope.nothing:app", out)
@@ -385,7 +385,7 @@ class MainMisc(unittest.TestCase):
         self.assertIn(str(home / "profile.yaml"), out)
         code, out = run_cli(["--home", str(home), "--lang", "fr"])
         self.assertEqual(code, 0)
-        self.assertIn("rjh init", out)
+        self.assertIn("jobdeck init", out)
 
     def test_dotenv_is_loaded_without_overriding_the_environment(self):
         home = tmp_home()

@@ -20,15 +20,20 @@ def load_env_file(filepath: Path):
     except Exception:
         pass
 
-# Check RJH_ENV_FILE first (if set), then RJH_HOME/.env, then project .env
-ACTIVE_HOME = Path(os.environ["RJH_HOME"]).expanduser() if os.environ.get("RJH_HOME") else BASE_DIR
-ENV_FILE_OVERRIDE = Path(os.environ["RJH_ENV_FILE"]).expanduser() if os.environ.get("RJH_ENV_FILE") else None
+# Check JOBDECK_ENV_FILE or RJH_ENV_FILE first (if set), then JOBDECK_HOME/.env, then project .env
+active_home_str = os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME")
+ACTIVE_HOME = Path(active_home_str).expanduser() if active_home_str else BASE_DIR
+
+env_file_str = os.environ.get("JOBDECK_ENV_FILE") or os.environ.get("RJH_ENV_FILE")
+ENV_FILE_OVERRIDE = Path(env_file_str).expanduser() if env_file_str else None
+
 if ENV_FILE_OVERRIDE is not None:
     load_env_file(ENV_FILE_OVERRIDE)
 load_env_file(ACTIVE_HOME / ".env")
 load_env_file(BASE_DIR / ".env")
 
-DB_PATH = os.environ.get("RJH_DB") or os.path.join(str(ACTIVE_HOME), "jobs.db")
+db_str = os.environ.get("JOBDECK_DB") or os.environ.get("RJH_DB")
+DB_PATH = db_str or os.path.join(str(ACTIVE_HOME), "jobs.db")
 DIGEST_PATH = os.path.join(str(ACTIVE_HOME), "HOT_OPPORTUNITIES.md")
 
 # Load profile.yaml fallback values for APPLICANT when env vars are not set
@@ -107,8 +112,9 @@ DISCORD_BOT_TOKEN = os.getenv("DISCORD_BOT_TOKEN", None)
 def get_google_api_key(env_file: "str | Path | None" = None) -> str:
     if os.getenv("GOOGLE_API_KEY"):
         return os.getenv("GOOGLE_API_KEY") or ""
-    explicit_env = env_file or os.environ.get("RJH_ENV_FILE")
-    active_home = Path(os.environ["RJH_HOME"]).expanduser() if os.environ.get("RJH_HOME") else BASE_DIR
+    explicit_env = env_file or os.environ.get("JOBDECK_ENV_FILE") or os.environ.get("RJH_ENV_FILE")
+    active_home_str = os.environ.get("JOBDECK_HOME") or os.environ.get("RJH_HOME")
+    active_home = Path(active_home_str).expanduser() if active_home_str else BASE_DIR
     candidates: list[Path] = []
     if explicit_env:
         candidates.append(Path(explicit_env).expanduser())

@@ -100,30 +100,30 @@ class DockerAndRepoHygiene(unittest.TestCase):
 
     def test_compose_is_safe_by_default(self):
         self.assertEqual(self.svc["ports"], ["127.0.0.1:5070:5070"])                      # jamais 0.0.0.0 par défaut
-        self.assertIn(":?", self.svc["environment"]["RJH_TOKEN"])                          # jeton OBLIGATOIRE
+        self.assertIn(":?", self.svc["environment"]["JOBDECK_TOKEN"])                          # jeton OBLIGATOIRE
         self.assertTrue(self.svc.get("restart"))
         self.assertNotIn("privileged", self.svc)
         self.assertTrue(any(v.endswith(":/data") for v in self.svc["volumes"]))
-        self.assertIn("rjh-data", self.compose["volumes"])
+        self.assertIn("jobdeck-data", self.compose["volumes"])
         for key in ("GOOGLE_API_KEY", "ADZUNA_APP_KEY"):
             self.assertTrue(self.svc["environment"][key].endswith(":-}"))                  # clé facultative : vide par défaut
 
     def test_dockerfile_is_unprivileged_and_consistent_with_the_cli(self):
         self.assertRegex(self.dockerfile, r"(?m)^USER rjh$")
-        self.assertNotRegex(self.dockerfile, r"(?m)^ENTRYPOINT")                           # `run … rjh init` doit fonctionner
+        self.assertNotRegex(self.dockerfile, r"(?m)^ENTRYPOINT")                           # `run … jobdeck init` doit fonctionner
         self.assertIn("HEALTHCHECK", self.dockerfile)
-        self.assertIn("RJH_HOME=/data", self.dockerfile)
+        self.assertIn("JOBDECK_HOME=/data", self.dockerfile)
         m = re.search(r'(?m)^CMD (\[.*\])$', self.dockerfile)
         args = yaml.safe_load(m.group(1))
-        self.assertEqual(args[:2], ["rjh", "serve"])
+        self.assertEqual(args[:2], ["jobdeck", "serve"])
         cli.build_parser().parse_args(args[1:])                                           # la commande du conteneur est valide
         self.assertEqual(args[args.index("--port") + 1], "5070")
         self.assertIn("5070", self.dockerfile.split("HEALTHCHECK")[1])                    # même port que le serveur
 
     def test_the_container_command_would_not_be_refused_for_lack_of_a_token(self):
-        # 0.0.0.0 dans le conteneur : légitime parce que le compose exige RJH_TOKEN ET lie l'hôte à 127.0.0.1.
+        # 0.0.0.0 dans le conteneur : légitime parce que le compose exige JOBDECK_TOKEN ET lie l'hôte à 127.0.0.1.
         self.assertIn("0.0.0.0", self.dockerfile)
-        self.assertIn("RJH_TOKEN", self.svc["environment"])
+        self.assertIn("JOBDECK_TOKEN", self.svc["environment"])
 
     def test_ignore_files_keep_secrets_out(self):
         for name in (".gitignore", ".dockerignore"):
@@ -138,8 +138,8 @@ class DockerAndRepoHygiene(unittest.TestCase):
         parser = cli.build_parser()
         parser.parse_args(["init", "--yes", "--title", "accountant", "--country", "FR", "--level", "mid"])
         parser.parse_args(["doctor", "--offline"])
-        self.assertIn('rjh init --yes --title "accountant" --country FR --level mid', ci)
-        self.assertIn("rjh doctor --offline", ci)
+        self.assertIn('jobdeck init --yes --title "accountant" --country FR --level mid', ci)
+        self.assertIn("jobdeck doctor --offline", ci)
         self.assertIn("id-token: write", read(".github/workflows/release.yml"))              # trusted publishing, pas de mot de passe
 
     def test_no_secret_or_personal_webhook_ships_in_the_package(self):

@@ -1,6 +1,5 @@
 import sys
 import subprocess
-import json
 from db import get_conn
 
 def copy_to_clipboard(text: str):

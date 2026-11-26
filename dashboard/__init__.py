@@ -1,1 +1,1 @@
-"""Package dashboard pour le Command Center de Remote Job Hunter."""
+"""Package dashboard pour le Command Center de JobDeck."""

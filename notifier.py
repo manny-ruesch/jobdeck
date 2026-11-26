@@ -2,7 +2,6 @@ import urllib.request
 import urllib.error
 import json
 import os
-import sys
 from typing import Any
 from config import DISCORD_WEBHOOK_URL, DIGEST_PATH, DISCORD_BOT_TOKEN, APPLICANT
 
